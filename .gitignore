@@ -39,5 +39,4 @@ venv.bak/
 
 # Jupyter Notebook
 .ipynb_checkpoints
-data/
-models/
+data/raw/archive_397_MB/

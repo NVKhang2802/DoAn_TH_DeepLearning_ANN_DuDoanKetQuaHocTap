@@ -1,0 +1,9 @@
+{
+  "feature_columns": [
+    "midterm_score",
+    "absences",
+    "homework_score",
+    "participation_level"
+  ],
+  "target_col": "overall_score"
+}

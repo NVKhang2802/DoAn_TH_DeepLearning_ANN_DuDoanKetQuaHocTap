@@ -1,0 +1,15 @@
+[
+  {
+    "timestamp": "11/04/2026 19:05:46",
+    "study_hours": 5.0,
+    "attendance": 80.0,
+    "math_score": 10.0,
+    "science_score": 10.0,
+    "english_score": 10.0,
+    "predicted_score": 9.7,
+    "cluster_name": "Nhom Sieng Nang",
+    "weak_subjects": [
+      "Hoan hao (Duy tri phong do)"
+    ]
+  }
+]

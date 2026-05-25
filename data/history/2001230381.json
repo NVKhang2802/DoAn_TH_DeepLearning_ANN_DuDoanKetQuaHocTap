@@ -1,0 +1,40 @@
+[
+  {
+    "timestamp": "22/05/2026 19:09:33",
+    "midterm_score": 8.0,
+    "absences": 2,
+    "homework_score": 7.0,
+    "participation_level": 10.0,
+    "predicted_score": 8.3,
+    "weak_subjects": [
+      "Diem Bai tap (Can nang cao)"
+    ]
+  },
+  {
+    "timestamp": "11/04/2026 19:03:07",
+    "study_hours": 5.0,
+    "attendance": 70.0,
+    "math_score": 10.0,
+    "science_score": 10.0,
+    "english_score": 10.0,
+    "predicted_score": 9.7,
+    "cluster_name": "Nhom Sieng Nang",
+    "weak_subjects": [
+      "Toan (Math) (Nang cao)"
+    ]
+  },
+  {
+    "timestamp": "10/04/2026 11:38:24",
+    "study_hours": 6.0,
+    "attendance": 70.0,
+    "math_score": 7.0,
+    "science_score": 6.0,
+    "english_score": 5.0,
+    "predicted_score": 6.9,
+    "cluster_name": "Nhóm Trung Bình",
+    "weak_subjects": [
+      "Khoa hoc (Science)",
+      "Tieng Anh (English)"
+    ]
+  }
+]
