@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dang nhap - EduPredict AI</title>
+    <meta name="description" content="Dang nhap vao He thong Du doan Diem so Hoc sinh">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="glass-panel login-card">
+            <div class="login-icon">🎓</div>
+            <h1 class="gradient-text" style="margin-bottom: 8px;">EduPredict AI</h1>
+            <p style="margin-bottom: 28px; font-size: 0.9rem;">He thong Du doan Diem so Hoc sinh<br>Do an mon Khai pha Du lieu</p>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Role Toggle -->
+            <div class="role-toggle" id="roleToggle">
+                <button type="button" class="role-toggle-btn active" data-role="student" onclick="switchRole('student')">
+                    🧑‍🎓 Hoc sinh
+                </button>
+                <button type="button" class="role-toggle-btn" data-role="teacher" onclick="switchRole('teacher')">
+                    👨‍🏫 Giao vien
+                </button>
+            </div>
+
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+                <input type="hidden" name="role" id="roleInput" value="student">
+
+                <div class="form-group">
+                    <label class="form-label" for="userId" id="userIdLabel">Ma Sinh Vien (MSSV)</label>
+                    <input type="text" name="user_id" id="userId" class="form-control" placeholder="Nhap MSSV cua ban" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="userPassword">Mat khau</label>
+                    <input type="password" name="password" id="userPassword" class="form-control" placeholder="Nhap mat khau" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 8px;" id="loginBtn">
+                    Dang nhap
+                </button>
+            </form>
+
+            <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Tai khoan demo:</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.75rem;">
+                    <div style="background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 8px;">
+                        <div style="color: var(--warning); font-weight: 600;">Giao vien</div>
+                        <div style="color: var(--text-muted);">teacher / teacher123</div>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 8px;">
+                        <div style="color: var(--primary-light); font-weight: 600;">Hoc sinh</div>
+                        <div style="color: var(--text-muted);">&lt;MSSV&gt; / student123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchRole(role) {
+            document.getElementById('roleInput').value = role;
+            const btns = document.querySelectorAll('.role-toggle-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-role="${role}"]`).classList.add('active');
+
+            const label = document.getElementById('userIdLabel');
+            const input = document.getElementById('userId');
+            const pwInput = document.getElementById('userPassword');
+
+            if (role === 'teacher') {
+                label.textContent = 'Tai khoan Giao vien';
+                input.placeholder = 'VD: teacher';
+                input.value = 'teacher';
+                pwInput.value = 'teacher123';
+            } else {
+                label.textContent = 'Ma Sinh Vien (MSSV)';
+                input.placeholder = 'Nhap MSSV cua ban';
+                input.value = '';
+                pwInput.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

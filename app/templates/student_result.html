@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Ket qua Du doan - EduPredict AI{% endblock %}
+{% block page_title %}Ket qua Du doan{% endblock %}
+
+{% block content %}
+{% if result %}
+<div class="cards-grid">
+    <!-- Kết quả chính -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h3>🎯 Ket qua tu ANN Model</h3>
+            <span class="badge badge-success">Deep Learning</span>
+        </div>
+
+        <div class="score-display">
+            <span class="score-number" id="scoreCounter">{{ result.predicted_score }}</span>
+            <span class="score-scale">/ 10</span>
+            <div class="score-label">Diem tong ket du doan (Thang 10)</div>
+        </div>
+
+        <!-- Kết quả học tập -->
+        <div style="margin-top: 16px; display: flex; gap: 12px; justify-content: center;">
+            <div class="badge" style="font-size: 1.05rem; padding: 8px 16px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.5);">
+                Xep loai: <strong style="color: #fff;">{{ result.performance }}</strong>
+            </div>
+            <div class="badge" style="font-size: 1.05rem; padding: 8px 16px; {% if result.pass_status == 'Đậu' %}background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5);{% else %}background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5);{% endif %}">
+                Ket qua: <strong style="color: #fff;">{{ result.pass_status }}</strong>
+            </div>
+        </div>
+
+        <!-- Các điểm đầu vào -->
+        <div style="margin-top: 20px; padding: 16px; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm);">
+            <h4 style="margin-bottom: 12px; font-size: 0.88rem;">Thong so dau vao:</h4>
+            <div class="form-grid" style="gap: 12px;">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.78rem;">Diem Giua ky</span><br>
+                    <strong>{{ result.input.midterm_score }}</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.78rem;">Diem Bai tap</span><br>
+                    <strong>{{ result.input.homework_score }}</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.78rem;">Muc do Tham gia</span><br>
+                    <strong>{{ result.input.participation_level }}</strong>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.78rem;">So buoi nghi</span><br>
+                    <strong>{{ result.input.absences }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Môn yếu -->
+        <div style="margin-top: 24px;">
+            <h4 style="margin-bottom: 12px;">⚠️ Phan tich mang yeu:</h4>
+            <div>
+                {% for weak in result.weak_subjects %}
+                <span class="weakness-tag">🚨 {{ weak }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Lộ trình cải thiện -->
+    <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3 class="gradient-text">🚀 Lo trinh Cai thien</h3>
+        </div>
+        <p>AI de xuat cac buoc tap trung vao diem yeu de nang cao diem so hieu qua nhat.</p>
+
+        <div style="margin-top: 20px;">
+            {% for weak in result.weak_subjects %}
+            <div class="learning-item">
+                <div class="learning-icon">
+                    {% if 'Hoan hao' in weak %}⭐{% else %}🧠{% endif %}
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 4px; font-size: 0.95rem;">
+                        {% if 'Hoan hao' in weak %}
+                            Xuat sac: {{ weak }}
+                        {% else %}
+                            Can nang cao: {{ weak }}
+                        {% endif %}
+                    </h4>
+                    <p style="margin: 0; font-size: 0.82rem;">
+                        {% if 'Hoan hao' in weak %}
+                            Moi ky nang cua ban deu da dat muc toi da. Hay tiep tuc phat huy nhe!
+                        {% else %}
+                            Tap trung cai thien thanh phan nay de nang diem tong ket.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="learning-item">
+                <div class="learning-icon" style="background: linear-gradient(135deg, #059669, #10b981);">⏰</div>
+                <div>
+                    <h4 style="margin-bottom: 4px; font-size: 0.95rem;">Ky nang Quan ly thoi gian</h4>
+                    <p style="margin: 0; font-size: 0.82rem;">Cai thien hieu qua hoc tap</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Gradient Bar -->
+        <div style="margin-top: 28px;">
+            <h4 style="margin-bottom: 12px;">📊 Vi tri diem so cua ban:</h4>
+            <div style="position: relative; height: 30px; background: linear-gradient(to right, #ef4444, #f59e0b, #10b981, #3b82f6); border-radius: 15px; overflow: hidden;">
+                <div id="scoreIndicator" style="position: absolute; top: 0; bottom: 0; width: 3px; background: white; box-shadow: 0 0 10px white; transform: translateX(-50%);"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.75rem; color: var(--text-muted);">
+                <span>0 (Yeu)</span>
+                <span>5 (TB)</span>
+                <span>7 (Kha)</span>
+                <span>10 (Gioi)</span>
+            </div>
+        </div>
+
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary btn-block" style="margin-top: 24px;">
+            ← Thu du doan lai
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">📊</div>
+    <h3>Chua co ket qua</h3>
+    <p style="margin-top: 8px;">Vui long dien form du doan truoc.</p>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary" style="margin-top: 16px;">Di den form Du doan</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Animated number counter
+    const scoreEl = document.getElementById('scoreCounter');
+    if (scoreEl) {
+        const target = parseFloat(scoreEl.textContent);
+        let current = 0;
+        const duration = 1200;
+        const startTime = performance.now();
+        
+        const indicator = document.getElementById('scoreIndicator');
+        if (indicator) {
+            indicator.style.left = parseInt((target / 10) * 100) + '%';
+        }
+        
+        function animate(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+            current = (target * eased).toFixed(1);
+            scoreEl.textContent = current;
+            if (progress < 1) requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+    }
+</script>
+{% endblock %}

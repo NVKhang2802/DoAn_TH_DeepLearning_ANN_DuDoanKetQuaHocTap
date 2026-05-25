@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - EduPredict AI{% endblock %}
+{% block page_title %}Tong quan Du lieu{% endblock %}
+
+{% block content %}
+<div class="cards-grid">
+    <!-- Thống kê Dataset -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h3>🗄️ Du lieu Huan luyen</h3>
+            <span class="badge badge-primary">Split 60-20-20</span>
+        </div>
+        
+        <div style="margin-top: 16px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span>Train Data:</span>
+                <strong>{{ "{:,}".format(stats.train_count) }} mau</strong>
+            </div>
+            <div style="background: var(--bg-color); height: 8px; border-radius: 4px; margin-bottom: 16px; overflow: hidden;">
+                <div style="width: 60%; height: 100%; background: #3b82f6;"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span>Validation Data:</span>
+                <strong>{{ "{:,}".format(stats.val_count) }} mau</strong>
+            </div>
+            <div style="background: var(--bg-color); height: 8px; border-radius: 4px; margin-bottom: 16px; overflow: hidden;">
+                <div style="width: 20%; height: 100%; background: #10b981;"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span>Test Data:</span>
+                <strong>{{ "{:,}".format(stats.test_count) }} mau</strong>
+            </div>
+            <div style="background: var(--bg-color); height: 8px; border-radius: 4px; margin-bottom: 16px; overflow: hidden;">
+                <div style="width: 20%; height: 100%; background: #f59e0b;"></div>
+            </div>
+            
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 16px 0;">
+            <div style="display: flex; justify-content: space-between;">
+                <span>Tong cong:</span>
+                <strong style="color: var(--primary-color);">{{ "{:,}".format(stats.total_count) }} hoc sinh</strong>
+            </div>
+        </div>
+
+        <form action="{{ url_for('teacher_batch_predict') }}" method="POST" style="margin-top: 24px;">
+            <button type="submit" class="btn btn-primary btn-block">
+                ⚡ Chay Du doan hang loat tren Test Data
+            </button>
+        </form>
+    </div>
+
+    <!-- Hiệu suất mô hình -->
+    <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3>⚙️ Hieu suat Mo hinh ANN</h3>
+            <span class="badge badge-success">Deep Learning</span>
+        </div>
+        
+        <table class="data-table" style="margin-top: 16px;">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>ANN Model</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>R² Score</strong></td>
+                    <td style="color: #10b981; font-weight: 600;">{{ comparison.ann.r2 }}</td>
+                </tr>
+                <tr>
+                    <td><strong>MSE</strong></td>
+                    <td>{{ comparison.ann.mse }}</td>
+                </tr>
+                <tr>
+                    <td><strong>MAE</strong></td>
+                    <td>{{ comparison.ann.mae }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top: 20px; font-size: 0.85rem; color: var(--text-muted);">
+            <p><strong>R² (R-squared)</strong>: Ty le phuong sai cua bien muc tieu duoc giai thich boi cac dac trung. Cang gan 1 cang tot.</p>
+            <p style="margin-top: 8px;"><strong>MSE (Mean Squared Error)</strong>: Trung binh binh phuong sai so.</p>
+        </div>
+    </div>
+</div>
+
+{% if show_batch and batch_result %}
+<div class="card fade-in" style="margin-top: 24px; animation-delay: 0.2s;" id="batchResults">
+    <div class="card-header">
+        <h3>📊 Ket qua Du doan Hang loat (Test Data: {{ batch_result.total_samples }} mau)</h3>
+    </div>
+    
+    <div style="overflow-x: auto; margin-top: 16px;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Diem Giua ky</th>
+                    <th>So buoi nghi</th>
+                    <th>Diem Bai tap</th>
+                    <th>Muc do Tham gia</th>
+                    <th>Diem Thuc te</th>
+                    <th>Diem Du doan (ANN)</th>
+                    <th>Xep loai</th>
+                    <th>Trang thai</th>
+                    <th>Sai so</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in batch_result.results %}
+                <tr>
+                    <td style="color: var(--text-muted);">{{ r.index }}</td>
+                    <td>{{ r.midterm_score }}</td>
+                    <td>{{ r.absences }}</td>
+                    <td>{{ r.homework_score }}</td>
+                    <td>{{ r.participation_level }}</td>
+                    <td style="font-weight: 600;">{{ r.actual }}</td>
+                    <td style="color: var(--primary-color); font-weight: 600;">{{ r.pred_ann }}</td>
+                    <td><span class="badge badge-secondary">{{ r.performance }}</span></td>
+                    <td>
+                        {% if r.pass_status == 'Đậu' %}
+                            <span style="color: #10b981; font-weight: 500;">Dau</span>
+                        {% else %}
+                            <span style="color: #ef4444; font-weight: 500;">Rot</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if r.error_ann < 0.5 %}badge-success{% elif r.error_ann < 1.0 %}badge-primary{% else %}badge-danger{% endif %}">
+                            {{ r.error_ann }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.85rem;">
+        Hien thi {{ batch_result.results|length }} ket qua dau tien
+    </div>
+</div>
+{% endif %}
+{% endblock %}

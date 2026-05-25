@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sach Hoc sinh - EduPredict AI{% endblock %}
+{% block page_title %}Quan ly Hoc sinh{% endblock %}
+
+{% block content %}
+<div class="card fade-in">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h3 style="margin: 0;">Danh sach Hoc sinh (Train Data)</h3>
+            <p style="margin: 4px 0 0 0; color: var(--text-muted); font-size: 0.85rem;">Tong so: {{ total }} hoc sinh</p>
+        </div>
+        <div class="badge badge-primary">Du doan truc tiep voi ANN</div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Diem Giua ky</th>
+                    <th>So buoi nghi</th>
+                    <th>Diem Bai tap</th>
+                    <th>Tham gia</th>
+                    <th>Thuc te</th>
+                    <th>Du doan (ANN)</th>
+                    <th>Xep loai</th>
+                    <th>Sai so</th>
+                    <th>Trang thai</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td style="color: var(--text-muted);">{{ s.index }}</td>
+                    <td>{{ s.midterm_score }}</td>
+                    <td>{{ s.absences }}</td>
+                    <td>{{ s.homework_score }}</td>
+                    <td>{{ s.participation_level }}</td>
+                    <td style="font-weight: bold;">{{ s.overall_score }}</td>
+                    <td style="color: var(--primary-color); font-weight: bold;">{{ s.predicted }}</td>
+                    <td><span class="badge badge-secondary">{{ s.performance }}</span></td>
+                    <td>
+                        <span class="badge {% if s.error < 0.5 %}badge-success{% elif s.error < 1.0 %}badge-primary{% else %}badge-danger{% endif %}">
+                            {{ s.error }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if s.pass_status == 'Đậu' %}
+                            <span style="color: #10b981;">✅ Dau</span>
+                        {% else %}
+                            <span style="color: #ef4444;">🚨 Rot</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Phân trang -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Trang {{ page }} / {{ total_pages }}</span>
+        
+        <div style="display: flex; gap: 8px;">
+            {% if page > 1 %}
+            <a href="{{ url_for('teacher_students', page=1) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">« Dau</a>
+            <a href="{{ url_for('teacher_students', page=page-1) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">‹ Truoc</a>
+            {% endif %}
+            
+            {% if page < total_pages %}
+            <a href="{{ url_for('teacher_students', page=page+1) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">Sau ›</a>
+            <a href="{{ url_for('teacher_students', page=total_pages) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">Cuoi »</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

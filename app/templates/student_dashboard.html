@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Du doan Diem so - EduPredict AI{% endblock %}
+{% block page_title %}Du doan Diem so{% endblock %}
+
+{% block content %}
+<div class="cards-grid">
+    <!-- Form dự đoán -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h3>📝 What-if Analysis</h3>
+        </div>
+        <p>Nhap cac thong so hoc tap de thu nghiem du doan diem tong ket. He thong AI se phan tich va dua ra ket qua.
+        </p>
+
+        <form action="{{ url_for('student_predict') }}" method="POST" style="margin-top: 20px;">
+            <div class="form-grid" style="margin-top: 8px;">
+                <div class="form-group">
+                    <label class="form-label" for="midtermScore">📐 Diem Giua ky (thang 10)</label>
+                    <input type="number" name="midterm_score" id="midtermScore" class="form-control" min="0" max="10"
+                        step="0.1" placeholder="VD: 7.5" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="homeworkScore">🔬 Diem Bai tap (thang 10)</label>
+                    <input type="number" name="homework_score" id="homeworkScore" class="form-control" min="0" max="10"
+                        step="0.1" placeholder="VD: 6.0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="participationLevel">🌐 Muc do Tham gia (thang 10)</label>
+                    <input type="number" name="participation_level" id="participationLevel" class="form-control" min="0" max="10"
+                        step="0.1" placeholder="VD: 8.0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="absences">📋 So buoi nghi (0 - 20)</label>
+                    <input type="number" name="absences" id="absences" class="form-control" min="0" max="20"
+                        step="1" placeholder="VD: 2" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="predictBtn" style="margin-top: 20px;">
+                🚀 Du doan Diem & Nhan Lo trinh
+            </button>
+        </form>
+    </div>
+
+    <!-- Lịch sử -->
+    <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3>📜 Lich su Du doan</h3>
+            {% if history %}
+            <form action="{{ url_for('clear_history') }}" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.78rem;"
+                    onclick="return confirm('Xoa toan bo lich su?')">
+                    Xoa tat ca
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if history %}
+        {% for h in history %}
+        <div class="history-item">
+            <div class="history-score">{{ h.predicted_score }}</div>
+            <div class="history-details">
+                GK: {{ h.midterm_score }} | BT: {{ h.homework_score }}<br>
+                Tham gia: {{ h.participation_level }} | Nghi: {{ h.absences }} buoi<br>
+                <span style="color: var(--primary-color);">{{ h.performance }}</span> - 
+                {% if h.pass_status == 'Đậu' %}<span style="color: #10b981;">{{ h.pass_status }}</span>{% else %}<span style="color: #ef4444;">{{ h.pass_status }}</span>{% endif %}
+            </div>
+            <div class="history-time">{{ h.timestamp }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <p>Chua co lich su du doan nao.<br>Hay dien form va bam "Du doan" de bat dau!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hệ Thống Dự Đoán Điểm Số{% endblock %}</title>
+    <meta name="description" content="Hệ thống AI dự đoán điểm số học sinh sử dụng LightGBM và Khai phá Dữ liệu">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">🎓</div>
+                <div class="sidebar-brand-text">
+                    EduPredict AI
+                    <span>Khai pha Du lieu</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                {% if session.get('role') == 'teacher' %}
+                <div class="nav-section-title">Giao vien</div>
+                <a href="{{ url_for('teacher_dashboard') }}" class="nav-item {% if request.endpoint == 'teacher_dashboard' or request.endpoint == 'teacher_batch_results' %}active{% endif %}">
+                    <span class="nav-item-icon">📊</span> Dashboard
+                </a>
+                <a href="{{ url_for('teacher_students') }}" class="nav-item {% if request.endpoint == 'teacher_students' %}active{% endif %}">
+                    <span class="nav-item-icon">👥</span> Danh sach Hoc sinh
+                </a>
+                {% elif session.get('role') == 'student' %}
+                <div class="nav-section-title">Hoc sinh</div>
+                <a href="{{ url_for('student_dashboard') }}" class="nav-item {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+                    <span class="nav-item-icon">🏠</span> Du doan Diem
+                </a>
+                <a href="{{ url_for('student_result') }}" class="nav-item {% if request.endpoint == 'student_result' %}active{% endif %}">
+                    <span class="nav-item-icon">📈</span> Ket qua
+                </a>
+                {% endif %}
+
+                <div class="nav-section-title">He thong</div>
+                <a href="{{ url_for('model_info') }}" class="nav-item" target="_blank">
+                    <span class="nav-item-icon">🤖</span> Model API
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">{{ session.get('name', 'U')[0] | upper }}</div>
+                    <div class="user-info">
+                        <div class="name">{{ session.get('name', 'User') }}</div>
+                        <div class="role">{{ 'Giao vien' if session.get('role') == 'teacher' else 'Hoc sinh' }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-block" style="margin-top: 10px; font-size: 0.8rem;">
+                    Dang xuat
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="topbar">
+                <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="topbar-actions">
+                    <span class="badge {% if session.get('role') == 'teacher' %}badge-warning{% else %}badge-primary{% endif %}">
+                        {{ 'Giao vien' if session.get('role') == 'teacher' else 'Hoc sinh' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
